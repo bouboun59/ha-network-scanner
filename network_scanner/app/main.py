@@ -472,6 +472,26 @@ def scheduler():
         scan()
 
 
+def sensor_watchdog():
+    """Republie le capteur s'il a disparu de HA.
+
+    Un état créé via l'API REST (/api/states) n'est pas conservé au redémarrage
+    de Home Assistant : sans cela, le capteur reste absent jusqu'au scan suivant.
+    """
+    while True:
+        time.sleep(60)
+        if not state["devices"] or state["scanning"]:
+            continue  # le scan en cours republiera le capteur à la fin
+        try:
+            ha_api("GET", f"/states/{SENSOR}")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                log("Capteur absent de Home Assistant (redémarrage ?) : republication")
+                push_sensor()
+        except Exception:  # noqa: BLE001 — HA indisponible : on réessaie plus tard
+            pass
+
+
 # -------------------------------------------------------------- serveur web
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
@@ -534,6 +554,7 @@ def main():
     else:
         threading.Thread(target=scan, daemon=True).start()  # premier inventaire
     threading.Thread(target=scheduler, daemon=True).start()
+    threading.Thread(target=sensor_watchdog, daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
 
 

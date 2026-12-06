@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1
+- Correctif : `sensor.network_scanner_devices` disparaissait après un redémarrage de Home Assistant (état créé via l'API, non conservé) et le dashboard restait à 0 jusqu'au scan suivant. L'app vérifie désormais sa présence chaque minute et le republie depuis le dernier inventaire, sans relancer de scan.
+
 ## 1.1.0
 - Identification des équipements par les noms Home Assistant : correspondance MAC/IP avec les appareils HA (Shelly, Tapo, ESPHome, WLED, Reolink…), les nœuds Matter Wi-Fi (via le Matter Server) et, en secours, les traqueurs (Livebox…).
 - Tableau : nom HA + badge de l'intégration ; modèle dans le détail.
